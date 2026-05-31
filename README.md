@@ -54,6 +54,22 @@ docker compose up -d --build
 Compose starts Odysseus, ChromaDB, SearXNG, and ntfy. First run does a full
 image build. Open `http://localhost:7000` after the containers are healthy.
 
+For NVIDIA GPU access inside Docker, install the NVIDIA Container Toolkit on
+the host, configure Docker, then start Odysseus with the optional Compose
+override:
+```bash
+sudo apt install nvidia-container-toolkit
+sudo nvidia-ctk runtime configure --runtime=docker
+sudo systemctl restart docker
+docker compose -f docker-compose.yml -f docker-compose.nvidia.yml up -d --build
+```
+Verify the container can see the GPU:
+```bash
+docker compose exec odysseus nvidia-smi
+```
+After this succeeds, Cookbook's local hardware scan can report NVIDIA VRAM for
+model fit recommendations.
+
 Cookbook remote servers use an Odysseus-owned SSH key from `./data/ssh`
 inside Docker. In **Cookbook -> Settings -> Servers**, generate/copy the
 public key and add it to the remote server's `~/.ssh/authorized_keys`.
